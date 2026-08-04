@@ -23,6 +23,16 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
+        Синхронизация с бэкендом живёт за флагом сборки и в отдельном профиле,
+        где эти строки не действуют. В офлайн-сборке разрешений быть не должно.
+
+        Порядок важен: uses-permission идёт ДО application. Это не косметика —
+        проверка ManifestOrder в Android Lint ругается на обратный порядок.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+
+    <!--
         allowBackup="false" — не косметика. Android Auto Backup выгружает данные
         приложения в Google Drive СИЛАМИ СИСТЕМЫ; отсутствие разрешения INTERNET
         этому не мешает. Без этого флага обещание «данные не покидают телефон» неверно.
@@ -39,11 +49,4 @@
             <meta-data android:name="android.app.lib_name" android:value="game" />
         </activity>
     </application>
-
-    <!--
-        Синхронизация с бэкендом живёт за флагом сборки и в отдельном профиле,
-        где эти строки не действуют. В офлайн-сборке разрешений быть не должно.
-    -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 </manifest>
