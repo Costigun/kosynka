@@ -1,0 +1,17 @@
+{
+    "name": "Kosynka.App",
+    "rootNamespace": "Kosynka.App",
+    "references": [
+        "Kosynka.Domain",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

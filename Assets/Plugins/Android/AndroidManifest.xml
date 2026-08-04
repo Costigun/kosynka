@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Custom Main Manifest «Косынки».
+
+    Зачем он есть вообще: Internet Access = Auto — это эвристика статического анализа
+    Unity, а не гарантия. Манифест собирается слиянием манифестов движка, плагинов
+    и пакетов, и любой пакет может молча притащить разрешение. tools:node="remove"
+    вычёркивает разрешение уже после слияния — это единственная проверяемая гарантия.
+
+    Основан на шаблоне самой Unity:
+    <редактор>/PlaybackEngines/AndroidPlayer/Apk/UnityManifest.xml.
+    Из двух активити шаблона оставлена только GameActivity — в проекте
+    androidApplicationEntry: 2 (GameActivity). Блок UnityPlayerActivity удалён
+    по прямому указанию комментария в шаблоне Unity. Если точку входа когда-нибудь
+    переключат на Activity, activity здесь надо заменить парно, иначе у приложения
+    не останется launcher-активити.
+
+    Проверка результата — не глазами, а по собранному APK:
+        aapt2 dump permissions kosynka.apk     # вывод должен быть ПУСТЫМ
+-->
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        allowBackup="false" — не косметика. Android Auto Backup выгружает данные
+        приложения в Google Drive СИЛАМИ СИСТЕМЫ; отсутствие разрешения INTERNET
+        этому не мешает. Без этого флага обещание «данные не покидают телефон» неверно.
+    -->
+    <application android:allowBackup="false">
+        <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
+                  android:theme="@style/BaseUnityGameActivityTheme"
+                  android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="unityplayer.UnityActivity" android:value="true" />
+            <meta-data android:name="android.app.lib_name" android:value="game" />
+        </activity>
+    </application>
+
+    <!--
+        Синхронизация с бэкендом живёт за флагом сборки и в отдельном профиле,
+        где эти строки не действуют. В офлайн-сборке разрешений быть не должно.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+</manifest>

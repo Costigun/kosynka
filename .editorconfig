@@ -1,0 +1,92 @@
+# .editorconfig — «Косынка»
+#
+# Зачем: скиллы resolve-diagnostics и code-writing-guide из набора
+# nowsprinting/unity-coding-skills работают по диагностикам IDE уровня warning и выше.
+# Всё, что должно соблюдаться агентом, обязано быть warning — иначе оно просто не увидит.
+# Suggestion и hint игнорируются.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.{cs,asmdef,asmref}]
+indent_size = 4
+
+[*.{json,yml,yaml,uxml,uss,xml}]
+indent_size = 2
+
+[*.md]
+indent_size = 2
+# два пробела в конце строки — это перенос в markdown, их нельзя срезать
+trim_trailing_whitespace = false
+
+[*.{unity,prefab,asset,mat,anim,controller,physicMaterial,physicsMaterial2D,mask,playable,mixer}]
+# Unity-YAML руками не форматируется: правит только редактор или UnityYAMLMerge
+insert_final_newline = false
+trim_trailing_whitespace = false
+
+# ============================================================================
+#  C# — правила, которые агент обязан соблюдать
+# ============================================================================
+[*.cs]
+
+# --- мёртвый код: рекомендация README набора nowsprinting --------------------
+# Проект сознательно держится минимальным, забытый неиспользуемый тип — это шум,
+# который потом никто не решится удалить.
+resharper_unused_type_local_highlighting = warning
+resharper_unused_type_global_highlighting = warning
+resharper_unused_member_global_highlighting = warning
+resharper_unused_member_local_highlighting = warning
+resharper_unused_parameter_local_highlighting = warning
+resharper_unused_variable_highlighting = warning
+
+# --- инварианты домена ------------------------------------------------------
+# Домен иммутабелен: поле, которое можно было сделать readonly, но не сделали, —
+# это дыра в инварианте, а не стилистика. См. скилл domain-model.
+resharper_field_can_be_made_read_only_local_highlighting = warning
+resharper_field_can_be_made_read_only_global_highlighting = warning
+
+# Сравнение состояний идёт через ToCanonicalString, а равенство пишется руками.
+# Забытый GetHashCode при переопределённом Equals ломает это молча.
+# CS0659 — Equals переопределён без GetHashCode
+dotnet_diagnostic.CS0659.severity = warning
+# CS0661 — оператор == без GetHashCode
+dotnet_diagnostic.CS0661.severity = warning
+
+# --- ошибки, которые дороже всего ловить на телефоне бабушки -----------------
+# CS0162 — недостижимый код
+dotnet_diagnostic.CS0162.severity = warning
+# CS0168 — переменная объявлена, но не используется
+dotnet_diagnostic.CS0168.severity = warning
+# CS0219 — присвоена, но нигде не читается
+dotnet_diagnostic.CS0219.severity = warning
+# CS4014 — вызов async-метода без await
+dotnet_diagnostic.CS4014.severity = warning
+
+# --- стиль: подчёркивание у приватных полей ---------------------------------
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel_case
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_fields.required_modifiers =
+
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+
+# --- var: явный тип читается лучше, когда код читают редко -------------------
+csharp_style_var_for_built_in_types = false:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# --- современный C#, но не новее 9 ------------------------------------------
+# Unity 6.3 компилирует на C# 9: init-only сеттеры и record использовать нельзя.
+# Подсказки IDE «сделай record» здесь вредны. См. скилл domain-model.
+resharper_convert_to_primary_constructor_highlighting = none
+resharper_use_primary_constructor_highlighting = none
