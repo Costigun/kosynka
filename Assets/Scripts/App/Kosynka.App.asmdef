@@ -3,7 +3,9 @@
     "rootNamespace": "Kosynka.App",
     "references": [
         "Kosynka.Domain",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
