@@ -35,6 +35,11 @@
   <ItemGroup>
     <Compile Include="../../Assets/Scripts/Domain/**/*.cs"
              Link="Domain/%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <!-- Эталонные раздачи общие для обоих наборов тестов: файл живёт в сборке Unity,
+         здесь он линкуется. Две копии эталона однажды разошлись бы. -->
+    <Compile Include="../../Assets/Tests/EditMode/GoldenDeals.cs"
+             Link="Shared/GoldenDeals.cs" />
   </ItemGroup>
 
   <!-- Корень репозитория в метаданных сборки: тестам нужен доступ к .asmdef и исходникам,

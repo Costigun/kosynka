@@ -1,6 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
-using Kosynka.Domain;
+using Kosynka.Domain.Cards;
 
 namespace Kosynka.Domain.Tests
 {
@@ -17,7 +17,7 @@ namespace Kosynka.Domain.Tests
     {
         /// <summary>Имена сборок, на которые ссылается собранный Kosynka.Domain.dll.</summary>
         private static string[] DomainReferences =>
-            typeof(DomainAssemblyMarker).Assembly
+            typeof(Card).Assembly
                 .GetReferencedAssemblies()
                 .Select(a => a.Name)
                 .ToArray();
@@ -25,7 +25,7 @@ namespace Kosynka.Domain.Tests
         [Test]
         public void DomainAssemblyIsVisibleFromTests()
         {
-            var name = typeof(DomainAssemblyMarker).Assembly.GetName().Name;
+            var name = typeof(Card).Assembly.GetName().Name;
             Assert.That(name, Is.EqualTo("Kosynka.Domain"));
         }
 
