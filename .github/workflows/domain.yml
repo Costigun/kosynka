@@ -1,0 +1,77 @@
+# Быстрый пайплайн: домен и статические инварианты проекта.
+#
+# Ничего из этого не требует ни лицензии Unity, ни многогигабайтных образов,
+# поэтому гоняется на каждый push и каждый PR и укладывается в минуту.
+#
+# Пайплайна с редактором Unity здесь нет намеренно: он дублировал бы то, что делается
+# локально за секунды, и потребовал бы пароль от Unity ID в секретах публичного
+# репозитория. Разбор и всё, что для этого уже выяснено, — в README, раздел
+# «Почему Unity нет в CI». Локальные прогоны: Tools/run-unity-tests.sh и Tools/ci/*.sh
+
+name: Домен и инварианты
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# Новый push в ту же ветку отменяет предыдущий прогон: гонять устаревший коммит незачем.
+concurrency:
+  group: domain-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  domain-tests:
+    name: Тесты домена (xUnit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Поставить .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # Исходники домена линкуются в этот проект, а не копируются, — значит здесь
+      # проверяется ровно тот код, который потом соберёт Unity. Ограничение известно
+      # и записано в уставе: LangVersion 9.0 держит синтаксис, но не набор API.
+      - name: Прогон тестов
+        run: >
+          dotnet test Tests.Net/Kosynka.Domain.Tests
+          --logger "trx;LogFileName=domain.trx"
+          --results-directory artifacts/tests
+
+      - name: Сохранить отчёт
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: domain-test-results
+          path: artifacts/tests
+          retention-days: 14
+
+  guards:
+    name: Инварианты проекта
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Единственный запрет устава, оставшийся абсолютным после снятия запрета
+      # на модули движка: он про назначение, а не про технологию.
+      - name: Нет пакетов рекламы, аналитики и облака
+        run: Tools/ci/check-forbidden-packages.sh
+
+      # Потерянный .meta — это потерянный GUID и «Missing (Mono Script)» во всей сцене.
+      # Проверяется индекс git, а не рабочий каталог.
+      - name: Ассеты и .meta закоммичены парно
+        run: Tools/ci/check-meta-files.sh
+
+      # Домен не должен видеть движок. В Unity это стережёт компилятор, здесь —
+      # дешёвая проверка текста на случай, если кто-то снимет галку в .asmdef.
+      - name: Домен не упоминает движок
+        run: |
+          if grep -rnE "using[[:space:]]+Unity(Engine|Editor)" Assets/Scripts/Domain/; then
+            echo "::error::Домен получил доступ к движку — снят noEngineReferences"
+            exit 1
+          fi
+          echo "ok: домен чист"
