@@ -1,0 +1,98 @@
+# ============================================================================
+#  Unity-проект «Косынка».
+#  Git LFS НЕ используется: собственных бинарных ассетов в проекте нет —
+#  карты рисуются кодом, масти берутся из Unicode. См. секцию внизу.
+# ============================================================================
+
+# Нормализация переводов строк (в индексе всегда LF)
+* text=auto
+
+# ---------------------------------------------------------------------------
+#  Unity YAML: строго LF + семантический merge через UnityYAMLMerge.
+#
+#  ГРАБЛИ: строки «merge=unityyamlmerge» работают ТОЛЬКО если в ~/.gitconfig
+#  объявлен merge-ДРАЙВЕР — секция [merge "unityyamlmerge"] с ключом driver.
+#  Секции [mergetool "unityyamlmerge"] для этого НЕДОСТАТОЧНО: она нужна для
+#  ручного `git mergetool`, а атрибут merge= её не видит. Без драйвера git
+#  МОЛЧА, без единого warning, делает обычный текстовый merge и ставит
+#  маркеры <<<<<<< прямо внутрь YAML сцены.
+#
+#  Путь к бинарнику искать после установки редактора (в документации Unity
+#  до сих пор указан устаревший):
+#      find /Applications/Unity -name UnityYAMLMerge -type f
+#
+#  ~/.gitconfig:
+#      [merge]
+#          tool = unityyamlmerge
+#      [mergetool "unityyamlmerge"]
+#          trustExitCode = false
+#          cmd = '<путь>/UnityYAMLMerge' merge -p "$BASE" "$REMOTE" "$LOCAL" "$MERGED"
+#      [merge "unityyamlmerge"]
+#          name = Unity SmartMerge (UnityYAMLMerge)
+#          driver = '<путь>/UnityYAMLMerge' merge -p --force --fallback none %O %B %A %A
+#          recursive = binary
+#
+#  Не блокер: сцена в проекте одна и почти пустая, вся логика в .cs. Но работа
+#  идёт в feature-ветках с MR, значит слияния будут.
+# ---------------------------------------------------------------------------
+*.unity              text eol=lf merge=unityyamlmerge
+*.prefab             text eol=lf merge=unityyamlmerge
+*.asset              text eol=lf merge=unityyamlmerge
+*.meta               text eol=lf merge=unityyamlmerge
+*.mat                text eol=lf merge=unityyamlmerge
+*.anim               text eol=lf merge=unityyamlmerge
+*.controller         text eol=lf merge=unityyamlmerge
+*.overrideController text eol=lf merge=unityyamlmerge
+*.physicMaterial     text eol=lf merge=unityyamlmerge
+*.physicsMaterial2D  text eol=lf merge=unityyamlmerge
+*.mask               text eol=lf merge=unityyamlmerge
+*.playable           text eol=lf merge=unityyamlmerge
+*.mixer              text eol=lf merge=unityyamlmerge
+
+# --------------------------- Код и конфиги ---------------------------------
+*.cs      text diff=csharp
+*.asmdef  text
+*.asmref  text
+*.uss     text
+*.uxml    text
+*.shader  text
+*.json    text
+*.xml     text
+*.txt     text
+*.md      text
+*.yml     text
+*.yaml    text
+*.csproj  text
+*.sh      text eol=lf
+
+# ------------------------------ Бинарники ----------------------------------
+# «binary» = -diff -merge -text: git не дифает их и не портит переводами строк
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.psd  binary
+*.ttf  binary
+*.otf  binary
+*.wav  binary
+*.ogg  binary
+*.mp3  binary
+*.aar  binary
+*.jar  binary
+*.so   binary
+*.dll  binary
+*.a    binary
+*.pdf  binary
+*.zip  binary
+
+# ---------------------------------------------------------------------------
+#  Git LFS — ВЫКЛЮЧЕН НАМЕРЕННО.
+#  git-lfs на машине не установлен; при клоне без него вместо файлов приедут
+#  текстовые указатели, и Unity импортирует битые ассеты.
+#  Включать, только если появятся бинарники > 1 МБ (например TMP-атлас шрифта
+#  с кириллицей):  brew install git-lfs && git lfs install  — и раскомментировать:
+#
+# *.png  filter=lfs diff=lfs merge=lfs -text
+# *.ttf  filter=lfs diff=lfs merge=lfs -text
+# ---------------------------------------------------------------------------

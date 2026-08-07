@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Внешний прогон тестов домена: основной цикл разработки (секунды против десятков
+    секунд у headless-редактора) и не требует закрывать Unity.
+
+    Исходники домена ЛИНКУЮТСЯ, а не копируются: тестируется ровно тот же код,
+    который собирает Unity.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+
+    <!--
+      Unity собирает домен как C# 9.0 / .NET Standard 2.1. LangVersion держит тот же
+      синтаксис — иначе легко написать C# 10+, который Unity не соберёт.
+      ВАЖНО: ограничивает синтаксис, но НЕ набор API. Вызов метода BCL, которого нет
+      в .NET Standard 2.1, вскроется только в Unity.
+    -->
+    <LangVersion>9.0</LangVersion>
+
+    <!-- global using — это C# 10, в Unity его нет. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- Unity компилирует домен с выключенным nullable-контекстом. Включённый здесь
+         дал бы предупреждения, которых в Unity не будет, — расхождение двух сборок. -->
+    <Nullable>disable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Kosynka.Domain.Tests.Net</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Тот же код домена, что собирает Unity. Если glob сломается, DomainSourcesAreLinked
+       упадёт: без него тесты молча проходили бы на пустом наборе исходников. -->
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/Domain/**/*.cs"
+             Link="Domain/%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <!-- Эталонные раздачи общие для обоих наборов тестов: файл живёт в сборке Unity,
+         здесь он линкуется. Две копии эталона однажды разошлись бы. -->
+    <Compile Include="../../Assets/Tests/EditMode/GoldenDeals.cs"
+             Link="Shared/GoldenDeals.cs" />
+  </ItemGroup>
+
+  <!-- Корень репозитория в метаданных сборки: тестам нужен доступ к .asmdef и исходникам,
+       а рабочий каталог у dotnet test — не корень репозитория. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadata">
+      <_Parameter1>RepoRoot</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../../</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+</Project>

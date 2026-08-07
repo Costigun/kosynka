@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Косынка: iOS вместо Android — что меняется</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --fg: #1c1b19; --muted: #6b6862; --line: #e2ded7;
+    --card: #ffffff; --accent: #8a4b2a; --ok: #2f6b47; --bad: #a13b2c; --warn: #8a6a1f;
+    --code-bg: #f2efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16151a; --fg: #e8e5e0; --muted: #98938c; --line: #2e2c33;
+      --card: #1e1d23; --accent: #d99b6c; --ok: #7fb894; --bad: #e08b7a; --warn: #d6b45f;
+      --code-bg: #24232a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16151a; --fg: #e8e5e0; --muted: #98938c; --line: #2e2c33;
+    --card: #1e1d23; --accent: #d99b6c; --ok: #7fb894; --bad: #e08b7a; --warn: #d6b45f;
+    --code-bg: #24232a;
+  }
+  :root[data-theme="light"] {
+    --bg: #fbfaf8; --fg: #1c1b19; --muted: #6b6862; --line: #e2ded7;
+    --card: #ffffff; --accent: #8a4b2a; --ok: #2f6b47; --bad: #a13b2c; --warn: #8a6a1f;
+    --code-bg: #f2efe9;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2.5rem 1.25rem 5rem;
+    background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  main { max-width: 52rem; margin: 0 auto; }
+
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .35rem; letter-spacing: -.02em; }
+  .sub { color: var(--muted); margin: 0 0 2.5rem; font-size: .95rem; }
+  h2 {
+    font-size: 1.2rem; margin: 3rem 0 1rem; padding-top: 1.4rem;
+    border-top: 1px solid var(--line); letter-spacing: -.01em;
+  }
+  h3 { font-size: 1rem; margin: 1.8rem 0 .6rem; }
+  p { margin: 0 0 1rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.3rem; }
+  li { margin-bottom: .45rem; }
+  code {
+    background: var(--code-bg); padding: .12em .38em; border-radius: 4px;
+    font: .87em ui-monospace, SFMono-Regular, Menlo, monospace;
+    overflow-wrap: anywhere;
+  }
+  a { color: var(--accent); }
+
+  .verdict {
+    background: var(--card); border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px; padding: 1.3rem 1.4rem; margin-bottom: 1rem;
+  }
+  .verdict p:last-child { margin-bottom: 0; }
+  .verdict strong { color: var(--accent); }
+
+  .pillars { display: grid; gap: .9rem; grid-template-columns: 1fr; margin: 1.2rem 0; }
+  @media (min-width: 40rem) { .pillars { grid-template-columns: 1fr 1fr; } }
+  .pillar {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 1.1rem 1.2rem;
+  }
+  .pillar h3 { margin-top: 0; color: var(--bad); }
+  .pillar p:last-child { margin-bottom: 0; }
+
+  .scroll { overflow-x: auto; margin: 1.2rem 0; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; min-width: 38rem; font-size: .9rem; }
+  th, td { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .tag {
+    display: inline-block; font-size: .7rem; font-weight: 600; padding: .12em .5em;
+    border-radius: 999px; letter-spacing: .02em; white-space: nowrap;
+  }
+  .tag-no  { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+  .tag-yes { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+  .tag-mid { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+
+  .note {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 1rem 1.2rem; margin: 1.2rem 0; font-size: .93rem;
+  }
+  .note strong { color: var(--warn); }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+
+  footer { margin-top: 3.5rem; padding-top: 1.4rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+  footer ul { padding-left: 1.1rem; }
+  footer li { margin-bottom: .3rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Косынка: если устройство — iPhone</h1>
+<p class="sub">Что реально меняется при переходе Android → iOS. Проверено по документации Apple и Unity, 31 июля 2026.</p>
+
+<div class="verdict">
+  <p><strong>По коду — разницы почти нет.</strong> Домен Klondike, uGUI, TextMeshPro с запечёнными ♠♥♦♣, тесты, RNG, обработка тапа переносятся один в один. Реальных правок на 1–2 дня.</p>
+  <p><strong>По проекту — разница фатальная.</strong> Два из трёх столпов ТЗ на iOS не воспроизводятся, и это не вопрос усилий: их нельзя починить кодом.</p>
+</div>
+
+<h2>Что переносится без единой правки</h2>
+<ul>
+  <li><b>Чистый C#-домен</b> — правила, <code>XorShift32</code>, сериализация. Оба таргета идут через IL2CPP → C++, целочисленная семантика C# одинакова. Golden-тест на seed=42 даст тот же результат.</li>
+  <li><b>Canvas Scaler и вся вёрстка</b> — движковая математика, платформа в ней не участвует.</li>
+  <li><b>TextMeshPro со статическим атласом.</b> Атлас — растеризованный SDF внутри ассета, системные шрифты на устройстве не запрашиваются. Решение «Static, не Dynamic OS» окупается второй раз: в iOS нет LiberationSans, и при Dynamic OS вид игры поехал бы.</li>
+  <li><b>Тап через EventSystem / IPointerClickHandler</b> и свой таймер двойного тапа. Последний заодно обходит разницу системных порогов double-tap.</li>
+  <li><b>Системный размер шрифта.</b> <code>AccessibilitySettings.fontScale</code> работает и на iOS (читает Dynamic Type), и на Android — паритет полный, руками в обоих случаях.</li>
+  <li><b>Тесты.</b> EditMode и xUnit о платформе не знают — ни одной правки.</li>
+</ul>
+
+<h2>Что ломается</h2>
+
+<div class="pillars">
+  <div class="pillar">
+    <h3>Доказуемость «ноль сети»</h3>
+    <p>В iOS <b>нет разрешения на интернет</b> — ни install-time, ни entitlement, ни строки в Info.plist. Любое приложение может открыть сокет без спроса. Аналога <code>aapt2 dump permissions</code> не существует.</p>
+    <p>Гарантия откатывается ровно на тот уровень доверия, от которого проект уходил.</p>
+  </div>
+  <div class="pillar">
+    <h3>«Поставил один раз — работает годами»</h3>
+    <p>Provisioning profile истекает, после чего игра перестаёт запускаться. Вне App Store бессрочной установки нет.</p>
+    <p>Хуже: Apple требует, чтобы development- и ad-hoc-подписанное приложение при первом запуске сходило на <code>ppq.apple.com</code>, иначе «may not launch». Офлайн-игра обязана выйти в сеть, чтобы стартовать.</p>
+  </div>
+</div>
+
+<div class="note">
+  <p><strong>Нюанс в пользу iOS, который стоит знать:</strong> на устройстве есть <b>App Privacy Report</b> (Настройки → Конфиденциальность → Отчёт о конфиденциальности приложений) — он логирует домены, к которым обращалось приложение. Пустой список — эмпирическое доказательство прямо на телефоне бабушки, без компьютера и adb. Это не статическая гарантия песочницы, но и не пустая декларация.</p>
+</div>
+
+<div class="note">
+  <p><strong>PPQ применяется не ко всем:</strong> требование дословно ограничено членствами Apple Developer Program, <b>созданными после 6 июня 2021</b>. На бесплатный Personal Team оно не распространяется. Есть штатный offline-профиль — но он действителен 7 дней; для работы офлайн дольше 30 дней Apple предлагает подать заявку, форма для которой до сих пор «coming soon».</p>
+</div>
+
+<h2>Способы доставки на iPhone</h2>
+
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Способ</th><th>Цена</th><th>Срок жизни</th><th>Что нужно от бабушки</th><th>Годится?</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Бесплатный Apple ID<br>(Personal Team)</td>
+      <td>$0</td>
+      <td><b>7 дней</b><br>(10 App ID, 3 устройства)</td>
+      <td>Ничего, но телефон нужен рядом с Mac каждую неделю</td>
+      <td><span class="tag tag-no">нет</span></td>
+    </tr>
+    <tr>
+      <td>Development profile</td>
+      <td>$99/год</td>
+      <td>Apple срок не публикует<br>(практика ≈ год)</td>
+      <td>Доверить разработчика в настройках; Developer Mode на iOS 16+</td>
+      <td><span class="tag tag-no">нет</span></td>
+    </tr>
+    <tr>
+      <td>Ad Hoc<br>(в т.ч. по ссылке OTA)</td>
+      <td>$99/год</td>
+      <td>Apple срок не публикует</td>
+      <td>UDID телефона регистрируется у Apple; переустановка по ссылке в Safari</td>
+      <td><span class="tag tag-mid">с оговорками</span></td>
+    </tr>
+    <tr>
+      <td>TestFlight</td>
+      <td>$99/год</td>
+      <td><b>90 дней</b>, продлить нельзя</td>
+      <td>Apple ID, приложение TestFlight, самой жать Update каждые 3 месяца — вечно</td>
+      <td><span class="tag tag-no">худший</span></td>
+    </tr>
+    <tr>
+      <td>App Store</td>
+      <td>$99<br>(можно один раз)</td>
+      <td><b>Бессрочно</b></td>
+      <td>Apple ID — и больше ничего никогда</td>
+      <td><span class="tag tag-yes">да</span></td>
+    </tr>
+    <tr>
+      <td>Web Distribution / EU</td>
+      <td>—</td>
+      <td>Бессрочно</td>
+      <td>Только устройства в ЕС</td>
+      <td><span class="tag tag-no">недоступно</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>Web Distribution требует двух лет непрерывного членства в good standing, <b>более миллиона</b> first annual installs в ЕС за прошлый год и регистрации как организация в ЕС — для хобби-проекта недостижимо. Раздача через чужой альтернативный маркетплейс (AltStore PAL и подобные) формально доступна любому участнику ADP после нотаризации и не подпадает под guideline 4.3, но работает только для устройств в ЕС.</p>
+
+<h3>Про App Store</h3>
+<ul>
+  <li>Приложение продолжает работать, даже если <b>перестать платить $99</b> или если приложение снимут из магазина: «apps continue to function for users who have already installed them».</li>
+  <li>Но тогда <b>переустановить его будет неоткуда</b> — при сбросе телефона, переезде на новый iPhone или срабатывании Offload Unused Apps вернуть игру не получится. Сразу выключить Offload Unused Apps в настройках телефона.</li>
+  <li>Риск отказа по <b>guideline 4.3 Spam</b>: «we will not accept new submissions unless they offer a meaningfully different or improved experience». Пасьянсов в явном перечне Apple нет, но формулировка «indistinguishable from what's already widely available» покрывает. Честный дифференциатор у проекта есть: игра для пожилых — огромные карты, только тап, ноль рекламы и таймеров.</li>
+  <li>Apple сама пишет во введении к guidelines: «If you build an app that you just want to show to family and friends, the App Store isn't the best way to do that».</li>
+  <li>Приложения, крашащиеся при запуске, удаляются из магазина немедленно, без 90-дневной отсрочки.</li>
+</ul>
+
+<h2>Правки в коде: 1–2 дня</h2>
+<ol>
+  <li><b>iCloud-бэкап сохранёнки.</b> <code>persistentDataPath</code> на iOS — это <code>Documents</code>, и он по умолчанию уезжает в резервную копию iCloud. Нужен <code>UnityEngine.iOS.Device.SetNoBackupFlag(path)</code> <b>после каждой записи файла</b>, а не один раз. ~10 строк под <code>#if UNITY_IOS</code>.</li>
+  <li><b>Safe area становится обязательной всегда.</b> На iOS нет аналога <code>renderOutsideSafeArea</code> — Unity всегда рисует под Dynamic Island и домашним индикатором. Нижний инсет на iPhone с Face ID присутствует постоянно (на Android при кнопочной навигации он часто нулевой), под нижний ряд кнопок нужен постоянный отступ. Скрипт должен кэшировать <code>lastSafeArea</code> и переприменять layout, а не считать один раз в <code>Start</code>.</li>
+  <li><b>Кламп <code>fontScale</code>.</b> Диапазон iOS Dynamic Type с Larger Accessibility Sizes шире и нелинейнее андроидного — значение, подобранное под Android, на iPhone даст либо вылезшие за карту ранги, либо слишком мелкий шрифт. Полдня подбора. Заодно стоит использовать <code>isBoldTextEnabled</code> — для пожилого это бесплатный выигрыш в читаемости.</li>
+  <li><b>Кнопка «Назад».</b> На iOS её нет: обработчик <code>Escape</code> уходит под <code>#if UNITY_ANDROID</code>, а у каждого модального окна обязана появиться видимая кнопка «Отмена». Это правильно и на Android тоже.</li>
+  <li><b><code>pixelDragThreshold</code></b> задаётся в пикселях, а не в dp — пересчитывать от <code>Screen.dpi</code>. Нужно в любом случае: среди Android-устройств разброс не меньше.</li>
+  <li><b>Player Settings:</b> Bundle Identifier (обязан совпасть с App ID у Apple), Signing Team, Target Device, Target SDK (Device / Simulator), minimum iOS Version, Behavior in Background = Suspend, Requires Persistent WiFi — <b>выключить</b>, ProMotion — <b>не включать</b> (это и есть экономия батареи). Architecture и Scripting Backend выбора не дают: только ARM64 и только IL2CPP.</li>
+  <li><b>Проверить Info.plist глазами</b> — там не должно быть ни одного <code>NS*UsageDescription</code>. Это единственный ритуал, отдалённо похожий на <code>aapt2 dump permissions</code>, но про сеть он не говорит ничего.</li>
+</ol>
+
+<h2>Тулчейн</h2>
+<ul>
+  <li><b>Xcode уже установлен</b> — 26.6 с iOS 26.5 SDK, 4 ГБ. Нужно только переключить: <code>sudo xcode-select -s /Applications/Xcode.app/Contents/Developer</code> (сейчас указывает на Command Line Tools, и <code>xcodebuild</code> не работает).</li>
+  <li><b>Модуль Unity iOS Build Support</b> — 0.81 ГБ загрузки, 2.48 ГБ на диске. Дешевле, чем Android (1.74 / 5.44 ГБ).</li>
+  <li><b>iOS Simulator runtime не установлен</b> и качается отдельно. Симулятор не требует ни подписи, ни устройства — на нём удобно гонять safe area, Dynamic Type и вёрстку.</li>
+  <li>Unity <b>не собирает .ipa напрямую</b>: она генерирует Xcode-проект, который затем собирает Xcode. Аналог <code>adb install</code> есть — <code>xcrun devicectl device install app</code> из состава Xcode. Разница с Android не в отсутствии команды, а в том, что бандл обязан быть подписан профилем с UDID конкретного устройства, а профиль выдаёт Apple онлайн и с ограниченным сроком.</li>
+  <li>Интернет для подписи нужен <b>периодически</b>, а не при каждой сборке: после того как сертификат и профиль лежат на диске, собирать можно офлайн — до истечения профиля.</li>
+  <li><b>Development Build — общая настройка Build Profiles:</b> включив её для одного профиля, включаешь для всех платформ. Перед релизным Android-билдом проверять обязательно.</li>
+</ul>
+
+<h2>Что осталось непроверенным</h2>
+<div class="note">
+  <ul>
+    <li><b>Срок жизни платных provisioning profile.</b> Apple нигде публично не документирует ни для development, ни для ad-hoc. «Около года» — общепринятая практика из вторичных источников, не факт. Проверяется только по полю Expiration Date в реально выпущенном профиле.</li>
+    <li><b>Нужен ли шаг «Доверять разработчику»</b> для Ad Hoc. Он документирован для in-house и для бесплатного Personal Team; Ad Hoc подписывается distribution-сертификатом, и профиль доверия там, вероятно, не требуется. Проверяется только на живом устройстве.</li>
+    <li><b>Developer Mode на iOS 16+</b> (Настройки → Конфиденциальность → Режим разработчика, требует перезагрузки и пасскода) для запуска development-подписанных приложений — официальной страницей подтвердить не удалось, но игнорировать нельзя.</li>
+    <li><b>Размер .ipa</b> против APK. Оценок Unity не публикует; сравнивать локальный .ipa с APK некорректно — к нему не применяется App Thinning. Покажет только пробная сборка.</li>
+  </ul>
+</div>
+
+<h2>Android тоже перестаёт быть идеальным</h2>
+<div class="note">
+  <p><strong>С 30 сентября 2026</strong> Google включает Android developer verification, и требование распространяется на приложения, устанавливаемые сайдлоадом на сертифицированные устройства. Тезис «никаких аккаунтов и никакой регистрации у Google» после этой даты перестаёт быть верным.</p>
+  <p>Для этого проекта есть подходящий бесплатный вариант — <b>limited distribution account</b>: адресован именно хобби-разработчикам, до 20 устройств, которые пользователь авторизует через handshake. Ранний доступ пока закрыт, подробности Google обещал в августе 2026.</p>
+  <p>Практический вывод: Android по-прежнему радикально проще (нет срока годности подписи, нет review, нет PPQ, нет $99/год, есть доказуемое отсутствие INTERNET), но установку бабушке лучше сделать <b>до 30 сентября 2026</b> и заранее разобраться с limited distribution account.</p>
+</div>
+
+<h2>Заодно: дыра, общая для обеих платформ</h2>
+<p>Сохранённая партия по умолчанию <b>покидает телефон на обеих ОС</b>. На iOS — через iCloud-бэкап <code>Documents</code>. На Android — через Android Auto Backup в Google Drive, причём копирует её <b>система, а не приложение</b>, поэтому отсутствие разрешения INTERNET этому не мешает.</p>
+<p>Лечится симметрично: <code>SetNoBackupFlag</code> на iOS и <code>android:allowBackup="false"</code> в Custom Main Manifest на Android. Второе надо сделать в текущей Android-сборке независимо от того, появится ли когда-нибудь iOS.</p>
+
+<h2>Правило решения</h2>
+<ul>
+  <li><b>У бабушки уже iPhone</b> → единственный вменяемый путь — App Store. $99 один раз, дальше работает бессрочно даже без продления членства. Обещание «доказуемо ноль сети» придётся переформулировать честно: «я не добавлял сетевого кода» + пустой App Privacy Report на её телефоне.</li>
+  <li><b>У бабушки Android или телефон ещё не выбран</b> → Android, без вариантов. Это единственный стек, выполняющий все требования одновременно.</li>
+  <li><b>Хочется второй платформы из интереса</b> → собрать под iOS Simulator (Target SDK = Simulator): подписи не требует, устройства не требует, даёт почти всю проверку вёрстки и safe area бесплатно.</li>
+</ul>
+<p>Уже принятые решения проекта — Static-атлас TMP вместо Dynamic OS, свой <code>IRng</code> вместо <code>System.Random</code>, свой таймер двойного тапа вместо <code>clickCount</code>, Match=0 в Canvas Scaler — оказались платформо-независимыми не случайно. Они и есть причина, по которой перенос стоит два дня, а не месяц.</p>
+
+<footer>
+  <p>Основные источники:</p>
+  <ul>
+    <li>developer.apple.com/support/compare-memberships — лимиты и сроки бесплатного аккаунта, $99</li>
+    <li>developer.apple.com/help/account/manage-provisioning-profiles/provisioning-profile-updates — PPQ, offline-профили</li>
+    <li>developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview — 90 дней TestFlight</li>
+    <li>developer.apple.com/app-store/review/guidelines — 4.3 Spam, «family and friends»</li>
+    <li>developer.apple.com/support/app-store-improvements — что с приложением после снятия</li>
+    <li>developer.apple.com/support/web-distribution-eu — критерии EU-дистрибуции</li>
+    <li>developer.android.com/developer-verification — верификация разработчиков с 30.09.2026</li>
+    <li>docs.unity3d.com/6000.3 — iphone-BuildProcess, ios-requirements-and-compatibility, build-profiles, Accessibility, SetNoBackupFlag</li>
+  </ul>
+  <p>Собрано 31.07.2026. Сроки и цены Apple меняются — перед решением перепроверить по ссылкам.</p>
+</footer>
+
+</main>
+</body>
+</html>
